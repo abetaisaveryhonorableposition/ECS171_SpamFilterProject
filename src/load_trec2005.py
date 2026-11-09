@@ -44,12 +44,12 @@ def _read_index(
     return labels
 
 
-def iter_records(
+def iter_raw_records(
     archive_path: str | Path,
     *,
     subset: str = "full",
 ) -> Iterator[dict[str, object]]:
-    """the selected TREC 2005 subset without extracting the archive.
+    """Yield raw messages from exactly one TREC 2005 index.
 
     Only the chosen subset's index is applied. In particular, this function
     never joins `full` with any of the overlapping proportion-based subsets.
@@ -84,15 +84,13 @@ def iter_records(
             if len(raw_message) != member.size:
                 raise ValueError(f"Truncated indexed TREC message: {member.name}")
             label, relative_path = indexed
-            subject, body = parse_email_bytes(raw_message)
             seen.add(member.name)
-            yield make_record(
-                source="trec2005",
-                original_id=f"{subset}:{relative_path}",
-                label=label,
-                subject=subject,
-                body=body,
-            )
+            yield {
+                "source": "trec2005",
+                "original_id": f"{subset}:{relative_path}",
+                "label_raw": label,
+                "message_bytes": raw_message,
+            }
 
     if labels is None:
         raise ValueError(f"TREC subset index not found in archive: {index_member_name}")
@@ -101,4 +99,20 @@ def iter_records(
         preview = ", ".join(sorted(missing)[:5])
         raise ValueError(
             f"{len(missing)} indexed TREC messages are missing from the archive: {preview}"
+        )
+
+
+def iter_records(
+    archive_path: str | Path,
+    *,
+    subset: str = "full",
+) -> Iterator[dict[str, object]]:
+    for raw_record in iter_raw_records(archive_path, subset=subset):
+        subject, body = parse_email_bytes(raw_record["message_bytes"])
+        yield make_record(
+            source="trec2005",
+            original_id=str(raw_record["original_id"]),
+            label=raw_record["label_raw"],
+            subject=subject,
+            body=body,
         )

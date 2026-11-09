@@ -33,6 +33,33 @@ def _label_from_member(member_name: str) -> int | None:
     return None
 
 
+def iter_raw_records(archive_dir: str | Path) -> Iterator[dict[str, object]]:
+    directory = Path(archive_dir)
+    archives = sorted(directory.glob("*.tar.bz2"))
+    if not archives:
+        raise FileNotFoundError(f"No .tar.bz2 archives found in {directory}")
+
+    for archive_path in archives:
+        with tarfile.open(archive_path, mode="r:bz2") as archive:
+            for member in archive:
+                if not member.isfile():
+                    continue
+                label = _label_from_member(member.name)
+                if label is None:
+                    continue
+                stream = archive.extractfile(member)
+                if stream is None:
+                    continue
+                with stream:
+                    raw_message = stream.read()
+                yield {
+                    "source": "spamassassin",
+                    "original_id": f"{archive_path.name}::{member.name}",
+                    "label_raw": label,
+                    "message_bytes": raw_message,
+                }
+
+
 def iter_records(
     archive_dir: str | Path,
     *,
