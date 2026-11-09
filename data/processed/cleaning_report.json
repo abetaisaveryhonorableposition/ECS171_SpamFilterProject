@@ -1,0 +1,62 @@
+{
+  "trec2005_subset": "full",
+  "raw_data_modified": false,
+  "rows_dropped": 0,
+  "duplicate_signature_groups": 15851,
+  "duplicate_rows_retained": 41001,
+  "label_conflict_groups": 9,
+  "outputs": {
+    "spamassassin": {
+      "path": "C:\\Users\\zhr62\\Desktop\\ECS171_SpamFilterProject\\data\\processed\\spamassassin_clean.csv",
+      "rows": 10751,
+      "parse_failures": 0,
+      "parser_warnings": 169,
+      "decode_replacements": 28302,
+      "invalid_labels": 0,
+      "empty_subject_rows": 38,
+      "empty_body_rows": 44,
+      "empty_text_rows": 0,
+      "duplicate_rows": 4615,
+      "label_conflict_rows": 0
+    },
+    "trec2005": {
+      "path": "C:\\Users\\zhr62\\Desktop\\ECS171_SpamFilterProject\\data\\processed\\trec2005_clean.csv",
+      "rows": 92189,
+      "parse_failures": 0,
+      "parser_warnings": 2929,
+      "decode_replacements": 1989965,
+      "invalid_labels": 0,
+      "empty_subject_rows": 2064,
+      "empty_body_rows": 6500,
+      "empty_text_rows": 398,
+      "duplicate_rows": 24409,
+      "label_conflict_rows": 59
+    },
+    "trec2007": {
+      "path": "C:\\Users\\zhr62\\Desktop\\ECS171_SpamFilterProject\\data\\processed\\trec2007_clean.csv",
+      "rows": 75419,
+      "parse_failures": 0,
+      "parser_warnings": 0,
+      "decode_replacements": 4,
+      "invalid_labels": 0,
+      "empty_subject_rows": 796,
+      "empty_body_rows": 1487,
+      "empty_text_rows": 72,
+      "duplicate_rows": 11977,
+      "label_conflict_rows": 20
+    }
+  },
+  "cleaning_rules": [
+    "MIME messages are parsed with Python email.policy.default and declared charsets.",
+    "For multipart alternatives, text/plain is preferred; otherwise raw text/html is retained and stripped only in body_clean.",
+    "MIME attachments are excluded from extracted body text and counted in cleaning_decisions.",
+    "TREC 2007 subject/message values are retained from its preprocessed CSV; they are not reparsed as MIME.",
+    "Raw decoded fields are kept in subject_raw, body_raw, and text_raw.",
+    "text_raw is the decoded raw subject and body joined with two line feeds; the individual raw columns preserve each field separately.",
+    "Clean fields normalize line endings to LF, Unicode to NFC, replace C0/DEL controls with spaces, strip HTML, and collapse whitespace.",
+    "Unicode replacement characters are preserved and recorded when decoding encountered them.",
+    "Empty fields, parser failures/warnings, invalid labels, duplicate content, and label conflicts are retained and flagged.",
+    "Duplicates use SHA-256 over case-folded cleaned subject and body; all rows remain in their source CSV.",
+    "A label conflict is flagged for every row in a duplicate-content group containing both normalized labels 0 and 1."
+  ]
+}
