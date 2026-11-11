@@ -38,7 +38,7 @@ def run(sources=SOURCES):
     for src, df in data.items():
         train, test = train_test_split(df, test_size=0.2, stratify=df.label, random_state=42)
         tests = {src: test}
-        tests.update({s: d[~d.content_sha256.isin(df.content_sha256)] for s, d in data.items() if s != src})
+        tests.update({s: d[~d.key.isin(df.key)] for s, d in data.items() if s != src})
         feats = make_features()
         X = feats.fit_transform(train.text)
         Xt = {s: feats.transform(t.text) for s, t in tests.items()}
