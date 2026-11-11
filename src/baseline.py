@@ -1,0 +1,54 @@
+from pathlib import Path
+
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.svm import LinearSVC
+
+from .features import make_features
+from .model_data import SOURCES, load
+
+ROOT = Path(__file__).resolve().parents[1]
+MODELS = {
+    "naive_bayes": lambda: MultinomialNB(alpha=0.1),
+    "linear_svm": lambda: LinearSVC(C=1.0),
+    "random_forest": lambda: RandomForestClassifier(n_estimators=200, n_jobs=-1, random_state=42),
+}
+
+
+def score(model, X, y):
+    pred = model.predict(X)
+    s = model.decision_function(X) if hasattr(model, "decision_function") else model.predict_proba(X)[:, 1]
+    tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
+    return {
+        "accuracy": accuracy_score(y, pred),
+        "precision": precision_score(y, pred, zero_division=0),
+        "recall": recall_score(y, pred),
+        "f1": f1_score(y, pred),
+        "fpr": fp / (fp + tn),
+        "auc": roc_auc_score(y, s),
+    }
+
+
+def run(sources=SOURCES):
+    data = {s: load(s) for s in sources}
+    rows = []
+    for src, df in data.items():
+        train, test = train_test_split(df, test_size=0.2, stratify=df.label, random_state=42)
+        tests = {src: test}
+        feats = make_features()
+        X = feats.fit_transform(train.text)
+        Xt = {s: feats.transform(t.text) for s, t in tests.items()}
+        for name, make in MODELS.items():
+            model = make().fit(X, train.label)
+            for s, t in tests.items():
+                rows.append({"train": src, "test": s, "model": name, "n_test": len(t), **score(model, Xt[s], t.label)})
+    return pd.DataFrame(rows).round(4)
+
+
+if __name__ == "__main__":
+    res = run()
+    res.to_csv(ROOT / "report" / "baseline_results.csv", index=False)
+    print(res.to_string(index=False))
