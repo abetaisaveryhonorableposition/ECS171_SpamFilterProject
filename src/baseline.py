@@ -49,7 +49,22 @@ def run(sources=SOURCES):
     return pd.DataFrame(rows).round(4)
 
 
+def plot(res, path):
+    import matplotlib.pyplot as plt
+
+    f1 = res[res.train == "spamassassin"].pivot(index="model", columns="test", values="f1")
+    ax = f1[["spamassassin", "trec2007"]].plot.bar(rot=0, color=["#b0b0b0", "#2878B5"], figsize=(6.5, 3.5), width=0.7)
+    ax.set(xlabel="", ylabel="spam F1", ylim=(0, 1.2), title="Trained on SpamAssassin: F1 on held-out vs newer email")
+    ax.legend(["SpamAssassin held-out 20%", "TREC 2007"], frameon=False, loc="upper center", ncol=2)
+    for c in ax.containers:
+        ax.bar_label(c, fmt="%.2f", fontsize=8)
+    ax.spines[["top", "right"]].set_visible(False)
+    plt.tight_layout()
+    plt.savefig(path, dpi=200)
+
+
 if __name__ == "__main__":
     res = run()
     res.to_csv(ROOT / "report" / "baseline_results.csv", index=False)
+    plot(res, ROOT / "figures" / "baseline_f1_drift.png")
     print(res.to_string(index=False))
