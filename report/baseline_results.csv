@@ -1,0 +1,13 @@
+train,test,model,n_test,accuracy,precision,recall,f1,fpr,auc
+spamassassin,spamassassin,naive_bayes,1228,0.9772,0.9913,0.9317,0.9606,0.0035,0.9974
+spamassassin,trec2007,naive_bayes,16130,0.712,0.9363,0.564,0.7039,0.0593,0.8868
+spamassassin,spamassassin,linear_svm,1228,0.9862,0.9972,0.9563,0.9763,0.0012,0.9992
+spamassassin,trec2007,linear_svm,16130,0.7437,0.925,0.6288,0.7487,0.0787,0.9027
+spamassassin,spamassassin,random_forest,1228,0.9772,0.9801,0.9426,0.961,0.0081,0.9973
+spamassassin,trec2007,random_forest,16130,0.6384,0.8705,0.475,0.6147,0.1092,0.822
+trec2007,trec2007,naive_bayes,3226,0.9709,0.9984,0.9535,0.9755,0.0024,0.9988
+trec2007,spamassassin,naive_bayes,6136,0.905,0.8026,0.9039,0.8502,0.0945,0.9633
+trec2007,trec2007,linear_svm,3226,0.9926,0.9924,0.9954,0.9939,0.0118,0.9998
+trec2007,spamassassin,linear_svm,6136,0.7357,0.532,0.9487,0.6817,0.3549,0.929
+trec2007,trec2007,random_forest,3226,0.9873,0.9829,0.9964,0.9896,0.0268,0.9991
+trec2007,spamassassin,random_forest,6136,0.7097,0.5078,0.8869,0.6459,0.3656,0.8132
