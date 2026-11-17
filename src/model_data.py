@@ -4,8 +4,8 @@ from pathlib import Path
 import pandas as pd
 
 PROCESSED = Path(__file__).resolve().parents[1] / "data" / "processed"
-SOURCES = ("spamassassin", "trec2007")
-COLS = ["label", "text_clean", "is_duplicate", "label_conflict"]
+SOURCES = ("spamassassin", "trec2005", "trec2007")
+COLS = ["original_id", "label", "text_clean", "is_duplicate", "label_conflict"]
 
 # leftover mime structure, mostly in the kaggle trec2007 export
 MIME = [
@@ -30,4 +30,4 @@ def load(source, data_dir=PROCESSED):
     # dedupe again after stripping, on letters only
     df = df.assign(key=df.text.str.lower().str.replace(r"[^a-z]+", "", regex=True))
     df = df[(df.key != "") & (df.groupby("key").label.transform("nunique") == 1)]
-    return df.drop_duplicates("key")[["label", "text", "key"]].reset_index(drop=True)
+    return df.drop_duplicates("key")[["original_id", "label", "text", "key"]].reset_index(drop=True)
