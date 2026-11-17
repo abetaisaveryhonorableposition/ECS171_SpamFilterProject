@@ -229,3 +229,7 @@ __marimo__/
 !/data/processed/trec2005_clean.csv
 !/data/processed/trec2007_clean.csv
 !/data/processed/cleaning_report.json
+
+# local only, fitted models and mac junk
+/models/
+.DS_Store

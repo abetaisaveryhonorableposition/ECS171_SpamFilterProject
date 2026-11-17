@@ -7,12 +7,15 @@ Data: SpamAssassin public corpus (~2002), TREC 2007 public corpus (kaggle export
 ## Setup
 
 ```bash
-git lfs install
-git lfs pull
+brew install git-lfs        # mac, once
+git lfs install --local
+git lfs pull --include "data/processed/*_clean.csv"
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-The cleaned csvs in `data/processed/` are stored with git lfs (~2 GB total).
+The cleaned csvs in `data/processed/` are stored with git lfs (~2.2 GB). `combined_emails.csv` (1 GB) isn't needed for modelling, so the pull above skips it. Run code locally, codespaces runs out of space.
 
 ## Pipeline
 
