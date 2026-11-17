@@ -34,7 +34,7 @@ def load(source, data_dir=PROCESSED):
     cols = ["original_id", "label", "text", "key"]
     dates = Path(data_dir) / f"{source}_dates.csv"
     if dates.exists():
-        # just attach dates, same rows + order as before so the baseline split doesnt move
+        # just attach dates, same rows + order so the baseline split doesnt move
         df = df.merge(pd.read_csv(dates, parse_dates=["date"]), on="original_id", how="left")
         cols.insert(1, "date")
     return df[cols].reset_index(drop=True)

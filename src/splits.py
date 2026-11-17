@@ -9,19 +9,14 @@ SPLITS = ROOT / "data" / "splits"
 TEST_FRAC = 0.1
 
 
-def newest(df, frac):
-    df = df.sort_values("date", kind="stable")
-    return df.index[int(len(df) * (1 - frac)):]
-
-
 def make_splits():
     # no date = not an email (corpus cmds files + a readme), drop
-    sa = load("spamassassin").dropna(subset=["date"])
-    # newest 10% of ham and of spam held out (the paper's next-week test)
-    # per class bc sa spam is older than its ham, one cut leaves ~7% spam in test
-    held = sa.groupby("label", group_keys=False).apply(lambda g: newest(g, TEST_FRAC)).explode()
-    test = sa.index.isin(held)
-    sets = {"sa_train": sa[~test].sort_values("date"), "sa_test": sa[test].sort_values("date")}
+    sa = load("spamassassin").dropna(subset=["date"]).sort_values("date", kind="stable")
+    # newest 10% of ham and of spam held out, like the paper's next-week test
+    # cut per class bc sa spam is older than its ham, one cut leaves ~7% spam in test
+    cut = sa.groupby("label").date.transform(lambda x: x.quantile(1 - TEST_FRAC))
+    test = sa.date > cut
+    sets = {"sa_train": sa[~test], "sa_test": sa[test]}
     for s in ("trec2005", "trec2007"):
         d = load(s)
         # drop anything already in training
@@ -46,15 +41,14 @@ def summary(sets):
     rows = []
     for name, d in sets.items():
         # trec copies have no dates
-        dates = d.date if "date" in d else pd.Series(dtype="datetime64[ns]")
+        has_date = "date" in d
         rows.append({
             "split": name,
             "rows": len(d),
-            "ham": int((d.label == 0).sum()),
-            "spam": int(d.label.sum()),
+            "spam": d.label.sum(),
             "spam_pct": round(100 * d.label.mean(), 1),
-            "first_date": dates.min().date() if dates.notna().any() else "",
-            "last_date": dates.max().date() if dates.notna().any() else "",
+            "first_date": d.date.min().date() if has_date else "",
+            "last_date": d.date.max().date() if has_date else "",
         })
     return pd.DataFrame(rows)
 

@@ -44,7 +44,7 @@ def to_utc(raw):
 
 
 def sent_at(msg, release):
-    # top received line is stamped by the receiving server, date header is set by the sender (often junk in spam)
+    # top received line is set by our mail server, date header by the sender (often junk in spam)
     received = msg.get_all("Received") or []
     tries = [str(received[0]).rsplit(";", 1)[-1]] if received else []
     tries.append(msg.get("Date"))
