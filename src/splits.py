@@ -29,6 +29,21 @@ def make_splits():
     return sets
 
 
+def save(sets):
+    SPLITS.mkdir(parents=True, exist_ok=True)
+    for name, d in sets.items():
+        d[["original_id", "label"]].to_csv(SPLITS / f"{name}.csv", index=False)
+
+
+def load_split(name):
+    # same rows for everyone, rebuilt from the cleaned csvs + saved ids
+    ids = pd.read_csv(SPLITS / f"{name}.csv", dtype={"original_id": str})
+    source = "spamassassin" if name.startswith("sa_") else name
+    return ids[["original_id"]].merge(load(source), on="original_id")
+
+
 if __name__ == "__main__":
-    for name, d in make_splits().items():
+    sets = make_splits()
+    save(sets)
+    for name, d in sets.items():
         print(name, len(d), f"{d.label.mean():.1%} spam")
