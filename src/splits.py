@@ -42,8 +42,26 @@ def load_split(name):
     return ids[["original_id"]].merge(load(source), on="original_id")
 
 
+def summary(sets):
+    rows = []
+    for name, d in sets.items():
+        # trec copies have no dates
+        dates = d.date if "date" in d else pd.Series(dtype="datetime64[ns]")
+        rows.append({
+            "split": name,
+            "rows": len(d),
+            "ham": int((d.label == 0).sum()),
+            "spam": int(d.label.sum()),
+            "spam_pct": round(100 * d.label.mean(), 1),
+            "first_date": dates.min().date() if dates.notna().any() else "",
+            "last_date": dates.max().date() if dates.notna().any() else "",
+        })
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
     sets = make_splits()
     save(sets)
-    for name, d in sets.items():
-        print(name, len(d), f"{d.label.mean():.1%} spam")
+    res = summary(sets)
+    res.to_csv(ROOT / "report" / "split_summary.csv", index=False)
+    print(res.to_string(index=False))
