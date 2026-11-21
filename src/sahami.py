@@ -83,6 +83,12 @@ def meta_features(df):
     return sparse.csr_matrix(np.column_stack(list(feats.values())), dtype=np.float64)
 
 
+def extra_features(df):
+    # only sa + trec2005 have these, the kaggle trec2007 export lost attachments and html
+    d = df.decisions
+    return sparse.csr_matrix(np.column_stack([d.str.contains("attachment"), d.str.contains("text/html")]), dtype=np.float64)
+
+
 META = ["subj_symbols", "subj_caps", "subj_exclaim", "subj_dollar", "subj_empty", "from_com", "from_edu",
         "from_org", "from_net", "from_named", "from_digits", "to_many", "to_empty", "has_url", "many_urls",
         "exclaim_run", "dollar_amount", "caps_heavy", "short"]
