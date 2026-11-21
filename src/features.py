@@ -1,6 +1,7 @@
 import re
 
 import numpy as np
+from sklearn.compose import make_column_transformer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.pipeline import make_pipeline, make_union
 from sklearn.preprocessing import FunctionTransformer, MinMaxScaler
@@ -29,7 +30,18 @@ def text_stats(texts):
     return np.array(rows)
 
 
-def make_features(max_features=50_000):
+def make_features(kind="tfidf", max_features=50_000):
+    # tfidf = mid-quarter baseline, sahami = paper features, sahami_full adds attachments + html (sa / trec2005 only)
+    if kind != "tfidf":
+        # imported here bc sahami imports normalize from this file
+        from .sahami import make_sahami
+        parts = {
+            "sahami_words": ("words",),
+            "sahami_phrases": ("words", "phrases"),
+            "sahami": ("words", "phrases", "meta"),
+            "sahami_full": ("words", "phrases", "meta", "extra"),
+        }
+        return make_sahami(parts[kind])
     words = TfidfVectorizer(
         preprocessor=normalize,
         token_pattern=r"(?u)\b[^\W\d_]{2,}\b",
@@ -40,4 +52,5 @@ def make_features(max_features=50_000):
         sublinear_tf=True,
     )
     stats = make_pipeline(FunctionTransformer(text_stats), MinMaxScaler(clip=True))
-    return make_union(words, stats)
+    # takes the whole dataframe now, same as the sahami sets
+    return make_column_transformer((make_union(words, stats), "text"))

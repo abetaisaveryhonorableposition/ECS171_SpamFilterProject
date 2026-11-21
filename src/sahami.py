@@ -1,8 +1,10 @@
 import numpy as np
 from scipy import sparse
+from sklearn.compose import ColumnTransformer
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.feature_selection import SelectKBest
 from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import FunctionTransformer
 
 from .features import normalize
 
@@ -92,3 +94,14 @@ def extra_features(df):
 META = ["subj_symbols", "subj_caps", "subj_exclaim", "subj_dollar", "subj_empty", "from_com", "from_edu",
         "from_org", "from_net", "from_named", "from_digits", "to_many", "to_empty", "has_url", "many_urls",
         "exclaim_run", "dollar_amount", "caps_heavy", "short"]
+
+
+def make_sahami(parts=("words", "phrases", "meta"), k=500):
+    # pick parts so we can redo the paper's words -> + phrases -> + domain features table
+    blocks = {
+        "words": (make_words(k), "text"),
+        "phrases": (FunctionTransformer(phrase_features), "text"),
+        "meta": (FunctionTransformer(meta_features), ["subject", "sender", "to", "text"]),
+        "extra": (FunctionTransformer(extra_features), ["decisions"]),
+    }
+    return ColumnTransformer([(p, *blocks[p]) for p in parts])
