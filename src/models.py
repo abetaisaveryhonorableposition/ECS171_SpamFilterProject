@@ -11,8 +11,8 @@ def dense(X):
     return X.toarray()
 
 
-# the paper's model, words are 0/1 so bernoulli not multinomial
 MODELS = {
+    # the paper's model, words are 0/1 so bernoulli not multinomial
     "naive_bayes": lambda: BernoulliNB(alpha=1.0),
     "logistic_regression": lambda: LogisticRegression(max_iter=2000),
     # calibrated so it gives probabilities, need them for the 99.9% threshold
