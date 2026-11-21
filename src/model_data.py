@@ -5,7 +5,8 @@ import pandas as pd
 
 PROCESSED = Path(__file__).resolve().parents[1] / "data" / "processed"
 SOURCES = ("spamassassin", "trec2005", "trec2007")
-COLS = ["original_id", "label", "text_clean", "is_duplicate", "label_conflict"]
+COLS = ["original_id", "label", "text_clean", "is_duplicate", "label_conflict",
+        "subject_clean", "email_from_raw", "email_to_raw", "cleaning_decisions"]
 
 # leftover mime structure, mostly in the kaggle trec2007 export
 MIME = [
@@ -31,7 +32,10 @@ def load(source, data_dir=PROCESSED):
     df = df.assign(key=df.text.str.lower().str.replace(r"[^a-z]+", "", regex=True))
     df = df[(df.key != "") & (df.groupby("key").label.transform("nunique") == 1)]
     df = df.drop_duplicates("key")
-    cols = ["original_id", "label", "text", "key"]
+    # header bits for the paper's non-text features
+    df = df.assign(subject=df.subject_clean.map(strip_mime), sender=df.email_from_raw,
+                   to=df.email_to_raw, decisions=df.cleaning_decisions)
+    cols = ["original_id", "label", "text", "key", "subject", "sender", "to", "decisions"]
     dates = Path(data_dir) / f"{source}_dates.csv"
     if dates.exists():
         # just attach dates, same rows + order so the baseline split doesnt move
