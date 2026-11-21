@@ -8,7 +8,7 @@ from sklearn.preprocessing import FunctionTransformer
 
 from .features import normalize
 
-# ~35 hand picked like the paper, first 3 are the paper's own examples, last 5 for newer phishing spam
+# hand picked like the paper, first 3 are the paper's own, last 5 for newer phishing
 PHRASES = [
     "free!", "only $", "be over 21",
     "click here", "act now", "limited time", "100% free", "risk free", "money back",
@@ -53,7 +53,7 @@ def phrase_features(texts):
 
 
 def meta_features(df):
-    # ~20 non-text 0/1 features like the paper, only fields all 3 corpora have
+    # 19 non-text 0/1 features like the paper, only fields all 3 corpora have
     subj, text = df.subject, df.text
     tld = df.sender.str.lower().str.extract(r"@[\w.-]+\.([a-z]+)", expand=False).fillna("")
     letters = text.str.count(r"[A-Za-z]").clip(lower=1)
@@ -97,7 +97,7 @@ META = ["subj_symbols", "subj_caps", "subj_exclaim", "subj_dollar", "subj_empty"
 
 
 def make_sahami(parts=("words", "phrases", "meta"), k=500):
-    # pick parts so we can redo the paper's words -> + phrases -> + domain features table
+    # parts so we can redo the paper's words / + phrases / + domain table
     blocks = {
         "words": (make_words(k), "text"),
         "phrases": (FunctionTransformer(phrase_features), "text"),

@@ -31,7 +31,7 @@ def text_stats(texts):
 
 
 def make_features(kind="tfidf", max_features=50_000):
-    # tfidf = mid-quarter baseline, sahami = paper features, sahami_full adds attachments + html (sa / trec2005 only)
+    # tfidf = mid-quarter baseline, sahami* = paper features
     if kind != "tfidf":
         # imported here bc sahami imports normalize from this file
         from .sahami import make_sahami
