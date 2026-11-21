@@ -6,6 +6,18 @@ from sklearn.pipeline import make_pipeline
 
 from .features import normalize
 
+# ~35 hand picked like the paper, first 3 are the paper's own examples, last 5 for newer phishing spam
+PHRASES = [
+    "free!", "only $", "be over 21",
+    "click here", "act now", "limited time", "100% free", "risk free", "money back",
+    "order now", "call now", "special promotion", "you have been selected", "dear friend",
+    "this is not spam", "to be removed", "remove you from", "no obligation", "credit card",
+    "earn $", "extra income", "work from home", "lose weight", "viagra", "winner",
+    "congratulations", "cash bonus", "lowest price", "save up to", "best price",
+    "verify your account", "confirm your password", "update your information",
+    "account suspended", "unusual activity",
+]
+
 
 def binary_mi(X, y):
     # mutual info between each 0/1 column and the label, from counts so its quick on sparse
@@ -31,3 +43,8 @@ def make_words(k=500):
     # binary word presence like the paper, drop words in < 3 emails, keep top k by mi
     words = CountVectorizer(preprocessor=normalize, token_pattern=r"(?u)\b[^\W\d_]{2,}\b", min_df=3, binary=True)
     return make_pipeline(words, SelectKBest(binary_mi, k=k))
+
+
+def phrase_features(texts):
+    texts = [t.lower() for t in texts]
+    return sparse.csr_matrix([[p in t for p in PHRASES] for t in texts], dtype=np.float64)
