@@ -1,0 +1,44 @@
+{
+ "sahami": {
+  "naive_bayes": {
+   "bernoullinb__alpha": 2.0,
+   "columntransformer__words__selectkbest__k": 500
+  },
+  "logistic_regression": {
+   "columntransformer__words__selectkbest__k": 1000,
+   "logisticregression__C": 0.1
+  },
+  "linear_svm": {
+   "calibratedclassifiercv__estimator__C": 0.01,
+   "columntransformer__words__selectkbest__k": 1000
+  },
+  "random_forest": {
+   "columntransformer__words__selectkbest__k": 1000,
+   "randomforestclassifier__max_depth": 20,
+   "randomforestclassifier__max_features": "sqrt",
+   "randomforestclassifier__min_samples_leaf": 1
+  },
+  "gradient_boosting": {
+   "columntransformer__words__selectkbest__k": 1000,
+   "pipeline__histgradientboostingclassifier__learning_rate": 0.1,
+   "pipeline__histgradientboostingclassifier__max_iter": 300,
+   "pipeline__histgradientboostingclassifier__max_leaf_nodes": 15
+  }
+ },
+ "tfidf": {
+  "naive_bayes": {
+   "bernoullinb__alpha": 2.0
+  },
+  "logistic_regression": {
+   "logisticregression__C": 10
+  },
+  "linear_svm": {
+   "calibratedclassifiercv__estimator__C": 10
+  },
+  "random_forest": {
+   "randomforestclassifier__max_depth": null,
+   "randomforestclassifier__max_features": "sqrt",
+   "randomforestclassifier__min_samples_leaf": 1
+  }
+ }
+}
