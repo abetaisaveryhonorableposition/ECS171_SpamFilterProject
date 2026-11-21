@@ -8,7 +8,7 @@ from sklearn.naive_bayes import MultinomialNB
 from sklearn.svm import LinearSVC
 
 from .features import make_features
-from .model_data import SOURCES, load
+from .model_data import load
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = {
@@ -32,7 +32,8 @@ def score(model, X, y):
     }
 
 
-def run(sources=SOURCES):
+# mid-quarter baseline, only sa + trec2007
+def run(sources=("spamassassin", "trec2007")):
     data = {s: load(s) for s in sources}
     rows = []
     for src, df in data.items():
