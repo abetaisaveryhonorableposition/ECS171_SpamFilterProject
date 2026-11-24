@@ -41,8 +41,8 @@ def run(sources=("spamassassin", "trec2007")):
         tests = {src: test}
         tests.update({s: d[~d.key.isin(df.key)] for s, d in data.items() if s != src})
         feats = make_features()
-        X = feats.fit_transform(train.text)
-        Xt = {s: feats.transform(t.text) for s, t in tests.items()}
+        X = feats.fit_transform(train)
+        Xt = {s: feats.transform(t) for s, t in tests.items()}
         for name, make in MODELS.items():
             model = make().fit(X, train.label)
             for s, t in tests.items():
