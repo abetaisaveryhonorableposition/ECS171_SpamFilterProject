@@ -1,0 +1,10 @@
+features,model,default_cv_ap,best_cv_ap,best_params
+sahami,naive_bayes,0.9673,0.9682,"{""bernoullinb__alpha"": 2.0, ""columntransformer__words__selectkbest__k"": 500}"
+sahami,logistic_regression,0.981,0.9841,"{""columntransformer__words__selectkbest__k"": 1000, ""logisticregression__C"": 0.1}"
+sahami,linear_svm,0.9753,0.9843,"{""calibratedclassifiercv__estimator__C"": 0.01, ""columntransformer__words__selectkbest__k"": 1000}"
+sahami,random_forest,0.9797,0.9821,"{""columntransformer__words__selectkbest__k"": 1000, ""randomforestclassifier__max_depth"": 20, ""randomforestclassifier__max_features"": ""sqrt"", ""randomforestclassifier__min_samples_leaf"": 1}"
+sahami,gradient_boosting,0.9813,0.9824,"{""columntransformer__words__selectkbest__k"": 1000, ""pipeline__histgradientboostingclassifier__learning_rate"": 0.1, ""pipeline__histgradientboostingclassifier__max_iter"": 300, ""pipeline__histgradientboostingclassifier__max_leaf_nodes"": 15}"
+tfidf,naive_bayes,0.8937,0.9599,"{""bernoullinb__alpha"": 2.0}"
+tfidf,logistic_regression,0.9771,0.9869,"{""logisticregression__C"": 10}"
+tfidf,linear_svm,0.9871,0.9878,"{""calibratedclassifiercv__estimator__C"": 10}"
+tfidf,random_forest,0.9819,0.9819,"{""randomforestclassifier__max_depth"": null, ""randomforestclassifier__max_features"": ""sqrt"", ""randomforestclassifier__min_samples_leaf"": 1}"
