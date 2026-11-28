@@ -18,8 +18,13 @@ MODELS = {
 }
 
 
-def score(model, X, y):
-    pred = model.predict(X)
+def score(model, X, y, threshold = None):
+    if threshold == None:
+        pred = model.predict(X)
+    else:
+        # if spam probability meets threshold in range, is spam
+        spam_prob = model.predict_proba(X)[:, 1]
+        pred = (spam_prob >= threshold).astype(int)
     s = model.decision_function(X) if hasattr(model, "decision_function") else model.predict_proba(X)[:, 1]
     tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
     return {
