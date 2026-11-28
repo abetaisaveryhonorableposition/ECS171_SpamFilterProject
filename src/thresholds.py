@@ -3,7 +3,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from .baseline import score
+from .baseline import score_probs
 from .splits import load_split
 from .train import TESTS
 
@@ -23,6 +23,8 @@ def run():
         kind, _, name = path.stem.removesuffix("_tuned").partition("_")
         model = joblib.load(path)
         for s, t in tests.items():
+            # probs once per test set, building features is the slow part
+            p = model.predict_proba(t)[:, 1]
             for threshold in THRESHOLDS:
                 rows.append({
                     "features": kind,
@@ -31,7 +33,7 @@ def run():
                     "test": s,
                     "threshold": threshold,
                     "n_test": len(t),
-                    **score(model, t, t.label, threshold=threshold),
+                    **score_probs(t.label, p, threshold),
                 })
         print(path.name, "done")
     return pd.DataFrame(rows).round(4)

@@ -2,7 +2,8 @@ from pathlib import Path
 
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score
+from sklearn.metrics import (accuracy_score, average_precision_score, confusion_matrix, f1_score, precision_score,
+                             recall_score, roc_auc_score)
 from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.svm import LinearSVC
@@ -34,6 +35,21 @@ def score(model, X, y, threshold = None):
         "f1": f1_score(y, pred),
         "fpr": fp / (fp + tn),
         "auc": roc_auc_score(y, s),
+    }
+
+
+def score_probs(y, p, threshold):
+    # same as score() but from spam probs we already have, so features only get built once per test set
+    pred = (p >= threshold).astype(int)
+    tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
+    return {
+        "accuracy": accuracy_score(y, pred),
+        "precision": precision_score(y, pred, zero_division=0),
+        "recall": recall_score(y, pred),
+        "f1": f1_score(y, pred),
+        "fpr": fp / (fp + tn),
+        "auc": roc_auc_score(y, p),
+        "pr_auc": average_precision_score(y, p),
     }
 
 
