@@ -1,9 +1,11 @@
-"""Web demo: paste an email and see the spam probability from a trained model.
+"""Spam filter demo. Paste an email and see what our models think of it.
 
-Run from the repo root, with at least one model in models/
-(Ryan's tfidf_linear_svm_tuned.joblib, or train them with src.train / src.tune):
+Needs these two files in models/ (made by python -m src.tune):
+    tfidf_linear_svm_tuned.joblib, sahami_naive_bayes_tuned.joblib
+Run from the repo root:
     streamlit run app/app.py
 """
+import json
 import sys
 from pathlib import Path
 
@@ -12,158 +14,77 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
-# saved pipelines call functions in src/, so src must be importable
+# the saved pipelines call code in src/, so it has to be importable
 sys.path.insert(0, str(ROOT))
 
-from src.model_data import strip_mime
-from src.sahami import PHRASES
+from src.model_data import strip_mime  # noqa: E402
+from src.sahami import PHRASES  # noqa: E402
 
-MODELS_DIR = ROOT / "models"
-DEFAULT_MODEL = "tfidf_linear_svm_tuned.joblib"  # best on newer email
-# cutoffs where at most 1% of real email gets flagged (from PR #18), others start at 0.5
-CUTOFFS = {"tfidf_linear_svm_tuned.joblib": 0.256}
-STRICT_THRESHOLD = 0.999  # Sahami et al. (only flags spam at 99.9% confidence)
-
-MODEL_LABELS = {
-    "naive_bayes": "Naive Bayes",
-    "logistic_regression": "Logistic regression",
-    "linear_svm": "Linear SVM",
-    "random_forest": "Random forest",
-    "gradient_boosting": "Gradient boosting",
+# name in the dropdown -> (model file, cutoff where ~1% of real 2002 email gets flagged)
+# cutoffs are the fpr_1pct rows in report/threshold_results.csv
+MODELS = {
+    "Linear SVM": ("tfidf_linear_svm_tuned.joblib", 0.256),
+    "Naive Bayes": ("sahami_naive_bayes_tuned.joblib", 0.790),
 }
-
-EXAMPLES = {
-    "Old-school spam (2002 style)": {
-        "sender": "deals@cheap-offers.example.com",
-        "to": "undisclosed-recipients",
-        "subject": "FREE!!! Make $$$ fast - limited time",
-        "body": (
-            "Dear Friend,\n\nYou have been selected for a SPECIAL PROMOTION! "
-            "Earn $5000 a week working from home. 100% FREE, no obligation. "
-            "Click here now: http://cheap-offers.example.com/join\n\n"
-            "To be removed from our list, reply with REMOVE."
-        ),
-    },
-    "Modern phishing": {
-        "sender": "Account Security <security@account-verify.example.com>",
-        "to": "rlee@ucdavis.edu",
-        "subject": "Action required: unusual sign-in activity",
-        "body": (
-            "Hi, close personal friend\n\nWe noticed an unusual sign-in to your account from a new device. "
-            "For your security, please confirm your identity within 24 hours to avoid "
-            "interruption of service.\n\nReview activity: https://account-verify.example.com/review\n\n"
-            "Thank you,\nThe Security Team"
-        ),
-    },
-    "Normal email": {
-        "sender": "Alex Kim <akim@udavis.edu>",
-        "to": "rlee@ucdavis.edu",
-        "subject": "Re: notebook 05 results",
-        "body": (
-            "Hey all,\n\nI pushed the tuning results to the repo. The best settings are in "
-            "report/best_params.json. Can we meet Sunday to rehearse the presentation?\n\nThanks,\nAlex"
-        ),
-    },
-}
-BLANK = {"sender": "", "to": "", "subject": "", "body": ""}
+# real emails from our test sets, with the addresses swapped for example ones
+EXAMPLES = json.loads((ROOT / "app" / "examples.json").read_text())
 
 
-def describe(filename):
-    stem = Path(filename).stem
-    tuned = stem.endswith("_tuned")
-    kind, _, name = stem.removesuffix("_tuned").partition("_")
-    features = "TF-IDF" if kind == "tfidf" else "Sahami features"
-    return f"{MODEL_LABELS.get(name, name)} ({features}{', tuned' if tuned else ''})"
-
-
-# streamlit reruns this whole script on every click, so keep the loaded model in memory instead of reloading every time
 @st.cache_resource
-def load_model(path):
-    return joblib.load(path)
+def load_model(file):
+    # cached so streamlit doesn't reload it on every click
+    return joblib.load(ROOT / "models" / file)
 
 
-def to_frame(sender, to, subject, body):
-    # same columns training data has after src/model_data.py
-    # training text is subject + body (text_clean), cleaned with strip_mime
-    return pd.DataFrame([{
-        "original_id": "demo",
-        "label": 0,
-        "text": strip_mime(f"{subject} {body}"),
-        "key": "",
-        "subject": subject,
-        "sender": sender,
-        "to": to,
-        "decisions": "",
-    }])
+def spam_prob(model, sender, to, subject, body):
+    # same columns the models were trained on, text is subject + body like in training
+    row = {"text": strip_mime(f"{subject} {body}"), "subject": subject, "sender": sender, "to": to}
+    return float(model.predict_proba(pd.DataFrame([row]))[0, 1])
 
 
-st.set_page_config(page_title="Spam Filter Demo", page_icon=":email:", layout="wide")
+st.set_page_config(page_title="Spam filter demo", page_icon=":email:", layout="wide")
 st.title("Spam filter demo")
-st.caption(
-    "ECS 171 project: do spam filters get worse over time? "
-    "Every model here was trained only on SpamAssassin email from June 2001 to October 2002."
-)
+st.caption("Both models were trained only on SpamAssassin email from 2001 and 2002.")
 
-model_files = sorted(p.name for p in MODELS_DIR.glob("*.joblib"))
-if not model_files:
-    st.error("No models found in `models/`. Put Ryan's model file there, or train one with `python -m src.tune`.")
-    st.stop()
+name = st.sidebar.selectbox("Model", list(MODELS))
+file, start = MODELS[name]
+# key has the model name so the slider resets when you switch models
+cutoff = st.sidebar.slider("Spam cutoff", 0.01, 0.999, start, step=0.001, format="%.3f", key=f"cutoff-{name}")
+st.sidebar.write("The cutoff starts where about 1% of real 2002 email gets flagged as spam. "
+                 "Sahami et al. used 0.999.")
 
-model_names = {describe(f): f for f in model_files}
-default_index = model_files.index(DEFAULT_MODEL) if DEFAULT_MODEL in model_files else 0
-chosen = st.sidebar.selectbox("Model", list(model_names), index=default_index)
-model_file = model_names[chosen]
-
-cutoff = st.sidebar.slider(
-    "Spam cutoff",
-    min_value=0.01, max_value=STRICT_THRESHOLD, step=0.001, format="%.3f",
-    value=CUTOFFS.get(model_file, 0.5),
-    key=f"cutoff-{model_file}",  # resets to that model's cutoff when you switch
-)
-st.sidebar.markdown(
-    "An email is called spam if its spam probability is at or above the cutoff.\n\n"
-    "- **0.256** (Linear SVM): at most 1% of real email gets flagged.\n"
-    "- **0.999**: Sahami et al.'s (1998) strict setting, which protects real email "
-    "but lets more spam through."
-)
-
-example = st.selectbox("Start from an example, or write your own", ["(blank)", *EXAMPLES])
-values = EXAMPLES.get(example, BLANK)
-
-# Keys include the example name so the fields refill when the example changes
-sender = st.text_input("From", value=values["sender"], key=f"sender-{example}")
-to = st.text_input("To", value=values["to"], key=f"to-{example}")
-subject = st.text_input("Subject", value=values["subject"], key=f"subject-{example}")
-body = st.text_area("Body", value=values["body"], height=220, key=f"body-{example}")
+example = st.selectbox("Pick an example or type your own email", ["", *EXAMPLES])
+email = EXAMPLES.get(example, {})
+# keys have the example name so the fields refill when you pick a different one
+sender = st.text_input("From", email.get("sender", ""), key=f"from-{example}")
+to = st.text_input("To", email.get("to", ""), key=f"to-{example}")
+subject = st.text_input("Subject", email.get("subject", ""), key=f"subject-{example}")
+body = st.text_area("Body", email.get("body", ""), height=220, key=f"body-{example}")
 
 if st.button("Check email", type="primary"):
-    if not body.strip() and not subject.strip():
-        st.warning("Add a subject or body first.")
+    if not (subject.strip() or body.strip()):
+        st.warning("Type a subject or a body first.")
         st.stop()
 
-    model = load_model(str(MODELS_DIR / model_file))
-    spam_prob = float(model.predict_proba(to_frame(sender, to, subject, body))[0, 1])
-
-    st.metric("Spam probability", f"{spam_prob:.1%}")
-    st.progress(spam_prob)
-
-    if spam_prob >= cutoff:
-        st.error(f"Spam (probability is at or above the {cutoff:.3f} cutoff)")
+    p = spam_prob(load_model(file), sender, to, subject, body)
+    st.metric("Spam probability", f"{p:.1%}")
+    st.progress(p)
+    if p >= cutoff:
+        st.error("This looks like spam.")
     else:
-        st.success(f"Not spam (probability is below the {cutoff:.3f} cutoff)")
+        st.success("This looks like a real email.")
 
     text = f"{subject} {body}".lower()
-    found = [p for p in PHRASES if p in text]
+    found = [phrase for phrase in PHRASES if phrase in text]
     if found:
-        st.markdown("**Hand-picked spam phrases found:** " + ", ".join(f"`{p}`" for p in found))
+        # escape $ so streamlit doesn't read it as math
+        st.write("It has these phrases from our spam phrase list: " + ", ".join(found).replace("$", "\\$"))
     else:
-        st.markdown("**Hand-picked spam phrases found:** none")
+        st.write("None of the phrases from our spam phrase list are in this email.")
 
-with st.expander("What is this model looking at?"):
+with st.expander("What does the model look at?"):
     st.write(
-        "The pipeline turns the email's subject and body into the same features used in training: "
-        "word features (TF-IDF weights, or the top words by mutual information for the Sahami set), "
-        "plus simple statistics like length, links, capital letters, '!' and '$'. The Sahami models "
-        "also use the sender and recipients. Because the models only saw 2001-2002 email, newer "
-        "styles of spam, like modern phishing, can slip through."
+        "The SVM looks at words and word pairs, plus the length, links, capital letters, and how many "
+        "! and \\$ signs there are. Naive Bayes is set up like the paper, so it looks at the top words, "
+        "35 hand-picked spam phrases, and who the email is from and to."
     )
