@@ -1,0 +1,7 @@
+# light theme so the demo looks the same on every laptop
+[theme]
+base = "light"
+primaryColor = "#2b5fb3"
+
+[browser]
+gatherUsageStats = false
