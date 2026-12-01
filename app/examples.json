@@ -1,0 +1,26 @@
+{
+  "Spam from 2002": {
+    "sender": "$$$$SAVE$$$$$ <yourhealth@example.com>",
+    "to": "zzzz@example.com",
+    "subject": "FREE Health Insurance Quotes",
+    "body": "NEED Health Insurance? In addition to featuring the largest selection of major medical health plans from leading companies, our service also offers a wide selection of quality dental plans. You can obtain FREE instant quotes, side-by-side comparisons, the best available prices, online applications, and a knowledgeable Customer Care team to help you find the plan that is right for you. If you would like more information please email marketing@example.net.cn?subject=healthinsurance with \"Send me health insurance info\" in the body of the email\n***************************************************************\nIf you do not wish to correspond with us, reply to marketing@example.net.cn with remove as your subject."
+  },
+  "Spam from 2007": {
+    "sender": "\"Lou Day\" <vprecipitate@example.ee>",
+    "to": "\"user\" <user@example.edu>",
+    "subject": "Be bandwagon many wastrel",
+    "body": "Take adventage.. Lookup: CDYV, Current: $0.089 (5 Day Target price: $0.425!), Expected: Steadily climb for the top... Short-term KST. Short-Term Bullish! See the hottest news of the CDYV, user, call your broker."
+  },
+  "Another spam from 2007": {
+    "sender": "\"You're in Debt\" <qlvfpd5tv@example.com>",
+    "to": "\"Subscriber\" <user@example.edu>",
+    "subject": "Don't Worry so is Everyone Else - Here's what you can do about it",
+    "body": "You're in Debt - Don't Worry so is Everyone Else\n\nI don't care how much debt you're in. Here's what you can do about it.\nhttp://example.com/t/qlvfpd5tv/144949\n\n--------------------------------\nTo stop receiving announcements: http://example.com/t/qlvfpd5tv/144950\nDebt-Wizard # 189 P.O. Box 00000 Austin, TX\n______________________________________________________\nNo More Mail: http://example.com/u/1f5d/2 or write to WorkBow, Fallston, MD"
+  },
+  "Real email from 2002": {
+    "sender": "boingboing <rssfeeds@example.com>",
+    "to": "yyyy@example.com",
+    "subject": "Physics auction nets half-mil for Einstein",
+    "body": "URL: http://boingboing.net/#85534316\n\nLast Friday's Christie's auction of original physics manuscripts included original works by Einstein, Curie, Newton and other physics rock-stars. The Einstein (which included an early attempt to prove relativity) went to an anonymous bidder for $500,000."
+  }
+}
