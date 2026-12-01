@@ -27,11 +27,42 @@ The cleaned csvs in `data/processed/` are stored with git lfs (~2.2 GB). `combin
 | sa dates | `python -m src.sa_dates` | `data/processed/spamassassin_dates.csv` (downloads the raw sa archives, ~13 MB) |
 | splits | `python -m src.splits` | `data/splits/*.csv`, `report/split_summary.csv` |
 | features | `src/features.py` | tf-idf + text stats |
-| baseline | `python -m src.baseline` | `report/baseline_results.csv` |
+| baseline | `python -m src.baseline` | `report/baseline_results.csv` (early random-split check) |
+| train | `python -m src.train` | `models/*.joblib`, `report/model_results.csv` (default settings) |
+| tune | `python -m src.tune` | `models/*_tuned.joblib`, `report/tuning_results.csv`, `report/best_params.json` |
+| thresholds | `python -m src.thresholds` | `report/threshold_results.csv` (0.5, 0.999 and the 1% false positive cutoff) |
+| figures | `notebooks/04` to `06` | `figures/model_f1_by_test.png`, `tuning_default_vs_best.png`, `eval_*.png` |
+
+To rerun everything after setup, in this order:
+
+```bash
+python -m src.sa_dates
+python -m src.splits
+python -m src.train
+python -m src.tune
+python -m src.thresholds
+```
+
+Tuning is the slow step. Notebooks 04 to 06 read the csvs in `report/` (04 also loads the saved models) instead of retraining, so they're quick.
+
+## Results
+
+Every model is trained only on SpamAssassin email from Jun 2001 to Oct 2002 and tested on the newest 10% of SpamAssassin (Sep to Dec 2002), TREC 2005 and TREC 2007. On the newest SpamAssassin email all tuned models get a PR-AUC of 0.97 to 1.00. On TREC 2007 that drops to 0.83 to 0.95, with the paper's Naive Bayes near the bottom and the TF-IDF linear SVM best. A cutoff picked so 1% of real 2002 email is flagged ends up flagging 7 to 19% of real 2007 email. Full numbers are in `notebooks/06_eval.ipynb`.
+
+## Demo
+
+The models aren't in the repo (`models/` is ignored), so run `python -m src.tune` first or get the two files the demo needs, `tfidf_linear_svm_tuned.joblib` and `sahami_naive_bayes_tuned.joblib`, and put them in `models/`. Then from the repo root:
+
+```bash
+streamlit run app/app.py
+```
+
+It opens at http://localhost:8501.
 
 ## Layout
 
 - `src/` shared code
 - `notebooks/` 01 preprocessing, 02 eda, 03 features, 04 training, 05 tuning, 06 eval
-- `report/` tables and write-up
+- `report/` result tables (csv)
+- `app/` streamlit demo
 - `figures/` plots
