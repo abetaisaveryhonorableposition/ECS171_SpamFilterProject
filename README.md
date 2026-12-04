@@ -31,6 +31,7 @@ The cleaned csvs in `data/processed/` are stored with git lfs (~2.2 GB). `combin
 | train | `python -m src.train` | `models/*.joblib`, `report/model_results.csv` (default settings) |
 | tune | `python -m src.tune` | `models/*_tuned.joblib`, `report/tuning_results.csv`, `report/best_params.json` |
 | thresholds | `python -m src.thresholds` | `report/threshold_results.csv` (0.5, 0.999 and the 1% false positive cutoff) |
+| threshold reset | `python -m src.reset_threshold` | `report/threshold_reset.csv` (old 1% cutoff vs one re-picked on 200 or 1000 trec ham) |
 | figures | `notebooks/04` to `06` | `figures/model_f1_by_test.png`, `tuning_default_vs_best.png`, `eval_*.png` |
 
 To rerun everything after setup, in this order:
@@ -41,6 +42,7 @@ python -m src.splits
 python -m src.train
 python -m src.tune
 python -m src.thresholds
+python -m src.reset_threshold
 ```
 
 Tuning is the slow step. Notebooks 04 to 06 read the csvs in `report/` (04 also loads the saved models) instead of retraining, so they're quick.
