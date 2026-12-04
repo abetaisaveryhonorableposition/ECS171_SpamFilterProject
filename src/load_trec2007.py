@@ -1,4 +1,4 @@
-"""Read the preprocessed TREC 2007 CSV stored inside its Kaggle ZIP."""
+"""reads the preprocessed trec 2007 csv inside the kaggle zip"""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ CSV_MEMBER_NAME = "processed_data.csv"
 
 
 def iter_raw_records(archive_path: str | Path) -> Iterator[dict[str, object]]:
-    """Yield source CSV fields without cleaning or dropping duplicate rows."""
+    """yield the csv rows as they are, no cleaning or dedupe"""
     path = Path(archive_path)
     if not path.is_file():
         raise FileNotFoundError(path)
@@ -56,7 +56,7 @@ def iter_raw_records(archive_path: str | Path) -> Iterator[dict[str, object]]:
 
 
 def iter_records(archive_path: str | Path) -> Iterator[dict[str, object]]:
-    """Yield the legacy normalized schema from the Kaggle CSV."""
+    """yield rows in the same format as the other loaders"""
     for raw_record in iter_raw_records(archive_path):
         yield make_record(
             source="trec2007",

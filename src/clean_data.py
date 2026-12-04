@@ -1,4 +1,4 @@
-"""Create cleaned CSV"""
+"""makes the cleaned csv for each corpus"""
 
 from __future__ import annotations
 

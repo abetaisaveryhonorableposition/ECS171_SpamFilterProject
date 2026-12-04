@@ -1,4 +1,4 @@
-"""Entry point for producing independent cleaned source datasets."""
+"""runs the cleaning for each corpus separately"""
 
 from .clean_data import build_clean_datasets, main
 

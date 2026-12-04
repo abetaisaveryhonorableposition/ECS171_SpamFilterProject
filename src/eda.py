@@ -67,7 +67,7 @@ NUL_MARKER = "\u2400"
 
 
 class _NullSafeLines:
-    """Replace raw NUL bytes with a visible marker while CSV parsing in memory."""
+    """swap raw NUL bytes for a visible marker so the csv reader doesn't choke"""
 
     def __init__(self, stream: Any) -> None:
         self.stream = stream
