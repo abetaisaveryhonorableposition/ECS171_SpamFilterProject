@@ -9,7 +9,7 @@ from .splits import load_split
 from .thresholds import TARGET_FPR, pick_threshold
 
 ROOT = Path(__file__).resolve().parents[1]
-# cheap fix for drift: keep the old model, only re-pick the 1% cutoff on a bit of new labeled ham
+# cheap fix for drift, keep the old model and only re-pick the 1% cutoff on a bit of new ham
 NEW_HAM = (200, 1000)
 SEEDS = range(5)
 TESTS = ("trec2005", "trec2007")
@@ -46,6 +46,6 @@ def run():
 if __name__ == "__main__":
     res = run()
     res.round(4).to_csv(ROOT / "report" / "threshold_reset.csv", index=False)
-    # average over seeds
+    # average over the 5 random samples
     cols = ["recall", "f1", "fpr"]
     print(res.groupby(["test", "new_ham", "features", "model", "rule"])[cols].mean().round(3).to_string())
