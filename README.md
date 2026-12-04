@@ -49,7 +49,7 @@ Tuning is the slow step. Notebooks 04 to 06 read the csvs in `report/` (04 also 
 
 ## Results
 
-Every model is trained only on SpamAssassin email from Jun 2001 to Oct 2002 and tested on the newest 10% of SpamAssassin (Sep to Dec 2002), TREC 2005 and TREC 2007. On the newest SpamAssassin email all tuned models get a PR-AUC of 0.97 to 1.00. On TREC 2007 that drops to 0.83 to 0.95, with the paper's Naive Bayes near the bottom and the TF-IDF linear SVM best. A cutoff picked so 1% of real 2002 email is flagged ends up flagging 7 to 19% of real 2007 email. Full numbers are in `notebooks/06_eval.ipynb`.
+Every model is trained only on SpamAssassin email from Jun 2001 to Oct 2002 and tested on the newest 10% of SpamAssassin (Sep to Dec 2002), TREC 2005 and TREC 2007. On the newest SpamAssassin email all tuned models get a PR-AUC of 0.97 to 1.00. On TREC 2007 that drops to 0.83 to 0.95, with the paper's Naive Bayes near the bottom and the TF-IDF linear SVM best. A cutoff meant to flag 1% of real email flags 1.4 to 3.3% of held-out 2002 email but 7 to 19% of real 2007 email. Re-picking the cutoff on 1,000 real TREC 2007 emails brings that back to about 1%, but the SVM then catches 44% of spam instead of 74%. The TREC sets also come from other sources, so not all of the drop is from time. Full numbers are in `notebooks/06_eval.ipynb` and `report/threshold_reset.csv`.
 
 ## Demo
 
