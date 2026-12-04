@@ -1,8 +1,8 @@
 # ECS171 Spam Filter Project
 
-How much worse does a spam filter trained on old email do on newer email, and do SVM / random forest hold up over time?
+How much worse does a spam filter trained on old email do on newer email, and do other models hold up better than the paper's naive bayes?
 
-Data: SpamAssassin public corpus (emails from Jun 2001 to Dec 2002, released 2002-05), TREC 2005, TREC 2007 public corpus (kaggle export).
+We use the SpamAssassin public corpus (emails from Jun 2001 to Dec 2002), TREC 2005 and TREC 2007 (kaggle export).
 
 ## Setup
 
