@@ -1,4 +1,4 @@
-"""Stream TREC 2005 messages using exactly one selected index."""
+"""reads trec 2005 using one index file"""
 
 from __future__ import annotations
 
@@ -49,10 +49,9 @@ def iter_raw_records(
     *,
     subset: str = "full",
 ) -> Iterator[dict[str, object]]:
-    """Yield raw messages from exactly one TREC 2005 index.
+    """yield emails from one trec 2005 index only.
 
-    Only the chosen subset's index is applied. In particular, this function
-    never joins `full` with any of the overlapping proportion-based subsets.
+    the smaller subsets overlap with `full`, so we never mix them
     """
     if subset not in TREC_SUBSETS:
         choices = ", ".join(TREC_SUBSETS)

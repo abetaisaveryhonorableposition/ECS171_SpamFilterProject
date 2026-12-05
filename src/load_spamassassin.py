@@ -1,4 +1,4 @@
-"""Stream and normalize the SpamAssassin Public Corpus archives"""
+"""reads the spamassassin corpus archives"""
 
 from __future__ import annotations
 
@@ -66,9 +66,9 @@ def iter_records(
     deduplicate: bool = True,
     stats: SpamAssassinStats | None = None,
 ) -> Iterator[dict[str, object]]:
-    """Yield messages from all tar.bz2 archives, deduplicating exact copies.
-    Archives and members are visited in sorted archive name order and archive
-    member order. The first byte identical copy is retained for stable IDs
+    """yield every email from the tar.bz2 archives, skipping exact copies.
+    archives go in sorted name order and we keep the first copy, so the ids
+    stay the same between runs
     """
     directory = Path(archive_dir)
     archives = sorted(directory.glob("*.tar.bz2"))

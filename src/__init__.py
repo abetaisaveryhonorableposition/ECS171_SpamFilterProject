@@ -1,1 +1,1 @@
-"""Data loading and preprocessing for the spam filter project"""
+"""data loading and cleaning for the spam filter project"""

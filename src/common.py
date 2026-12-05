@@ -1,4 +1,4 @@
-"""Shared record schema, label handling, and RFC email parsing helpers"""
+"""shared bits for the loaders, like the row format, labels and email parsing"""
 
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ class ParsedEmail:
 
 
 def normalize_label(value: Any) -> int:
-    """Map common ham and spam labels to 0 and 1 and reject unknown values."""
+    """turn the different ham/spam labels into 0 and 1, error on anything else"""
     if isinstance(value, bool):
         return int(value)
     if isinstance(value, (int, float)) and value in (0, 1):
@@ -132,15 +132,15 @@ def _html_to_text(fragment: str) -> str:
 
 
 def html_to_text(fragment: str) -> str:
-    """Remove HTML markup while preserving readable text and block breaks."""
+    """strip html tags but keep the text and line breaks"""
     return _html_to_text(fragment)
 
 
 def parse_email_bytes_detailed(raw_message: bytes) -> ParsedEmail:
-    """Decode MIME text without cleaning it, retaining fields for later audit."""
+    """decode the email without cleaning it, keep the raw fields so we can check them later"""
     try:
         message = BytesParser(policy=policy.default).parsebytes(raw_message)
-    except Exception as exc:  # email parsing is intentionally fault-tolerant per row
+    except Exception as exc:  # don't let one broken email stop the whole corpus
         fallback = raw_message.decode("utf-8", errors="replace")
         return ParsedEmail(
             subject_raw="",
@@ -288,7 +288,7 @@ def clean_text_field(value: Any, *, html: bool = False) -> tuple[str, list[str]]
 
 
 def parse_email_bytes(raw_message: bytes) -> tuple[str, str]:
-    """return a decoded subject and readable body from an RFC email message"""
+    """get the decoded subject and readable body from a raw email"""
     message = BytesParser(policy=policy.default).parsebytes(raw_message)
     subject = _clean_cell(message.get("subject"))
     plain_parts: list[str] = []
@@ -325,7 +325,7 @@ def make_record(
     subject: Any,
     body: Any,
 ) -> dict[str, Any]:
-    """build a row with the canonical schema and normalized label."""
+    """build one row in the shared format, with the label as 0/1"""
     normalized_subject = _clean_cell(subject)
     normalized_body = _clean_cell(body)
     combined_text = " ".join(f"{normalized_subject} {normalized_body}".split())
