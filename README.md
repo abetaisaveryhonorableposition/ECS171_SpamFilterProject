@@ -55,7 +55,7 @@ The full numbers are in `notebooks/06_eval.ipynb` and `report/threshold_reset.cs
 
 ## Demo
 
-The demo is a Streamlit page where you paste in an email with sender, recipient, subject, and body) and see what our two models, Bernoulli NB and Linear SVM, think of it.  Both are trained on 2001 - 2092 SpamAssassin data. For each model, we see the spam probability and whether it would go to inbox or spam folder at the 1% false positive cutoff.  There are four real emails from the test sets with made up addresses, including a 2007 spam that SVM catches but Naive Bayes misses.
+The demo is a Streamlit page where you paste in an email with sender, recipient, subject, and body) and see what our two models, Bernoulli NB and Linear SVM, think of it.  Both are trained on 2001 - 2002 SpamAssassin data. For each model, we see the spam probability and whether it would go to inbox or spam folder at the 1% false positive cutoff.  There are four real emails from the test sets with made up addresses, including a 2007 spam that SVM catches but Naive Bayes misses.
 
 # Running the model yourself
 
@@ -66,7 +66,7 @@ streamlit run app/app.py
 ```
 # Youtube Video Link
 
-https://youtu.be/wEUXI6oARAI
+**Video:** [watch demo](https://youtu.be/wEUXI6oARAI)
 
 ## Layout
 
